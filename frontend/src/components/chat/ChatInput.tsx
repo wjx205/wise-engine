@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Brain, Lightbulb, Send, Square } from "lucide-react";
+import { Brain, Lightbulb, Send, Square, Zap } from "lucide-react";
 
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -16,6 +16,8 @@ export function ChatInput() {
     cancelGeneration,
     deepThinkingEnabled,
     setDeepThinkingEnabled,
+    agentModeEnabled,
+    setAgentModeEnabled,
     inputFocusKey
   } = useChatStore();
 
@@ -117,6 +119,27 @@ export function ChatInput() {
               深度思考
               {deepThinkingEnabled ? (
                 <span className="h-2 w-2 rounded-full bg-[#0D9488] animate-pulse" />
+              ) : null}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setAgentModeEnabled(!agentModeEnabled)}
+            disabled={isStreaming}
+            aria-pressed={agentModeEnabled}
+            className={cn(
+              "absolute left-24 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all",
+              agentModeEnabled
+                ? "border-[#D8B4FE] bg-[#F3E8FF] text-[#7C3AED]"
+                : "border-transparent bg-[#F5F5F5] text-[#999999] hover:bg-[#EEEEEE]",
+              isStreaming && "cursor-not-allowed opacity-60"
+            )}
+          >
+            <span className="inline-flex items-center gap-2">
+              <Zap className={cn("h-3.5 w-3.5", agentModeEnabled && "text-[#7C3AED]")} />
+              Agent
+              {agentModeEnabled ? (
+                <span className="h-2 w-2 rounded-full bg-[#7C3AED] animate-pulse" />
               ) : null}
             </span>
           </button>

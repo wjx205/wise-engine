@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ArrowUpRight, BookOpen, Bot, Brain, Check, Cpu, Lightbulb, Send, Square } from "lucide-react";
+import { ArrowUpRight, BookOpen, Bot, Brain, Check, Cpu, Lightbulb, Send, Square, Zap } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { listSampleQuestions } from "@/services/sampleQuestionService";
@@ -42,8 +42,10 @@ export function WelcomeScreen() {
   const [promptPresets, setPromptPresets] = React.useState<PromptPreset[]>(DEFAULT_PRESETS);
   const isComposingRef = React.useRef(false);
   const textareaRef = React.useRef<HTMLTextAreaElement | null>(null);
-  const { sendMessage, isStreaming, cancelGeneration, deepThinkingEnabled, setDeepThinkingEnabled } =
+  const { sendMessage, isStreaming, cancelGeneration, deepThinkingEnabled, setDeepThinkingEnabled, agentModeEnabled, setAgentModeEnabled, fetchAgentMode } =
     useChatStore();
+
+  React.useEffect(() => { fetchAgentMode(); }, [fetchAgentMode]);
 
   const focusInput = React.useCallback(() => {
     const el = textareaRef.current;
@@ -223,6 +225,27 @@ export function WelcomeScreen() {
                   深度思考
                   {deepThinkingEnabled ? (
                     <span className="h-2 w-2 rounded-full bg-[#0D9488] animate-pulse" />
+                  ) : null}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setAgentModeEnabled(!agentModeEnabled)}
+                disabled={isStreaming}
+                aria-pressed={agentModeEnabled}
+                className={cn(
+                  "rounded-full border px-3 py-1.5 text-xs font-medium transition-all",
+                  agentModeEnabled
+                    ? "border-[#D8B4FE] bg-[#F3E8FF] text-[#7C3AED]"
+                    : "border-transparent bg-[#F5F5F5] text-[#6B7280] hover:bg-[#EEEEEE]",
+                  isStreaming && "cursor-not-allowed opacity-60"
+                )}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Zap className={cn("h-3.5 w-3.5", agentModeEnabled && "text-[#7C3AED]")} />
+                  Agent 模式
+                  {agentModeEnabled ? (
+                    <span className="h-2 w-2 rounded-full bg-[#7C3AED] animate-pulse" />
                   ) : null}
                 </span>
               </button>

@@ -28,6 +28,7 @@ interface ChatState {
   streamAbort: (() => void) | null;
   streamingMessageId: string | null;
   cancelRequested: boolean;
+  agentModeEnabled: boolean;
   fetchSessions: () => Promise<void>;
   createSession: () => Promise<string>;
   deleteSession: (sessionId: string) => Promise<void>;
@@ -35,6 +36,8 @@ interface ChatState {
   selectSession: (sessionId: string) => Promise<void>;
   updateSessionTitle: (sessionId: string, title: string) => void;
   setDeepThinkingEnabled: (enabled: boolean) => void;
+  setAgentModeEnabled: (enabled: boolean) => void;
+  fetchAgentMode: () => Promise<void>;
   sendMessage: (content: string) => Promise<void>;
   cancelGeneration: () => void;
   appendStreamContent: (delta: string) => void;
@@ -86,6 +89,28 @@ export const useChatStore = create<ChatState>((set, get) => ({
   streamAbort: null,
   streamingMessageId: null,
   cancelRequested: false,
+  agentModeEnabled: false,
+  fetchAgentMode: async () => {
+    try {
+      const token = storage.getToken();
+      const res = await fetch(`${API_BASE_URL}/agent/mode`, {
+        headers: token ? { Authorization: token } : {}
+      });
+      const data = await res.json();
+      if (data?.data?.mode === "agent") {
+        set({ agentModeEnabled: true });
+      }
+    } catch {}
+  },
+  setAgentModeEnabled: (enabled: boolean) => {
+    set({ agentModeEnabled: enabled });
+    const token = storage.getToken();
+    const mode = enabled ? "agent" : "simple";
+    fetch(`${API_BASE_URL}/agent/mode?mode=${mode}`, {
+      method: "POST",
+      headers: token ? { Authorization: token } : {}
+    }).catch(() => null);
+  },
   fetchSessions: async () => {
     set({ isLoading: true });
     try {
